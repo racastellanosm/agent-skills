@@ -37,7 +37,7 @@ npx skills add racastellanosm/agent-skills --skill php-to-go-migrator -g
 | **Routing & Params** | Slim `$app->get()`, Laravel `Route::`, Symfony `#[Route]` | `net/http.ServeMux` (`"GET /api/v1/items/{id}"`, `r.PathValue("id")`) |
 | **Middlewares** | PSR-15 / Laravel Middleware / `HttpErrorHandler` | `type Middleware func(http.Handler) http.Handler` + `Recoverer` |
 | **Bootstrapping & DI** | `PHP-DI`, `ServiceProvider`, `services.yaml` | Explicit Composition Root (`internal/bootstrap/container.go`) |
-| **CQS & Messaging** | Symfony Messenger (`CommandBus`, `QueryBus`, AMQP) | Generic Go `CommandBus` / `QueryBus` + `Envelope` + `cmd/worker` |
+| **CQS & Messaging** | Symfony Messenger (`CommandBus`, `QueryBus`, AMQP) | Centralized `CommandBus` / `QueryBus` / `EventBus` (`Handle`/`Ask`/`Dispatch` sync & async) + `cmd/worker` |
 | **Namespaces & DDD** | PSR-4 `App\...` or `src/Shopping/...` | Acyclic Go packages `internal/...` or `internal/shopping/...` |
 | **Logging** | `Monolog` (`Psr\Log\LoggerInterface`) | `log/slog` (structured JSON handler) |
 | **Testing** | `PHPUnit`, `Prophecy`, `Mockery`, `Pest` | `testing` + `net/http/httptest` + Table-Driven Tests (+ allowed helpers) |

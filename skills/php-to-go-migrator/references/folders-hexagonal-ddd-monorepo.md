@@ -25,7 +25,7 @@ PHP Source                                  Go Target
 ├── bin/console                         ➔   ├── cmd/console/main.go
 ├── app/{settings,dependencies,routes}  ➔   ├── internal/bootstrap/{config,container,routes}.go
 ├── src/Domain/                         ➔   ├── internal/domain/
-├── src/Application/{Command,Query}/    ➔   ├── internal/application/{command,query}/
+├── src/Application/{Command,Query,Event}/    ➔   ├── internal/application/{command,query,event}/
 └── src/Infrastructure/                 ➔   └── internal/infrastructure/{http,persistence,bus}/
 ```
 
@@ -60,7 +60,7 @@ In PHP, `App\Application\UseCase` often imports `App\Infrastructure\Bus\CommandB
 **Mandatory Fix (Dependency Inversion):**
 1. **Interfaces (Ports) belong to the consumer**, not the provider:
    * `Repository` interfaces live in `internal/domain/` (or `internal/<bc>/domain/`).
-   * `CommandBus`, `QueryBus`, and `AsyncPublisher` interfaces live in `internal/application/` (or `internal/shared/bus/`).
+   * `CommandBus`, `QueryBus`, `EventBus`, and `AsyncPublisher` interfaces live in `internal/application/bus/` (or `internal/shared/bus/`), never in `infrastructure`.
 2. **Strict Dependency Direction:**
    * `domain` ➔ imports **nothing** from `application` or `infrastructure`.
    * `application` ➔ imports `domain` only.

@@ -1,56 +1,91 @@
 # CQS, CQRS & Messaging in Go `stdlib`
 
-PHP applications using **Symfony Messenger**, **League Tactician**, or **Laravel Bus** dispatch commands and queries through a central bus with middlewares (logging, transactions, async AMQP). In Go, avoid reflection-heavy buses and choose between **direct typed handlers** or a **generic `stdlib` bus**.
+PHP applications using **Symfony Messenger**, **League Tactician**, or **Laravel Bus** dispatch commands, queries, and domain events through central buses with middlewares (logging, transactions, async AMQP). In Go, avoid reflection-heavy buses and choose between **direct typed handlers** or **centralized `stdlib` buses** with explicit sync/async call signatures.
 
 ---
 
 ## 1. When to Use a Bus vs. Direct Handler Injection
 
 * **Direct Handler Injection (Simpler):** If a use-case only calls 1–2 local synchronous handlers and has no cross-cutting bus middlewares, inject the handler struct/interface directly into the HTTP handler.
-* **Generic `stdlib` Bus (Mimic CQS):** Use when the PHP app relies on `CommandBus::handle()`, `QueryBus::ask()`, bus middlewares, or `handleAsync()`.
+* **Centralized `stdlib` Buses (Mimic CQRS):** Use when the PHP app relies on `CommandBus` (`Handle` / `HandleAsync`), `QueryBus` (`Ask` / `AskAsync`), `EventBus` (`Dispatch` / `DispatchAsync`), or bus middlewares.
 
 ---
 
-## 2. Type-Safe Generic Sync Bus (`Go stdlib`)
+## 2. CQRS Message & Execution Semantics Matrix
 
-Define ports in `internal/application/` (or `internal/shared/bus/`) to prevent import cycles:
+| Message Type | Cardinality | Sync Method | Async Method | Go `stdlib` Semantics |
+| :--- | :---: | :--- | :--- | :--- |
+| **Command** | `1 ➔ 1` | `Handle(ctx, cmd) error` | `HandleAsync(ctx, cmd) error` | Sync runs in-memory; Async publishes an `Envelope` to queue/outbox. |
+| **Event** | `1 ➔ 0..N` | `Dispatch(ctx, evt) error` | `DispatchAsync(ctx, evt) error` | Fan-out to multiple in-memory listeners (sync) or broker/topic (async). |
+| **Query** | `1 ➔ 1` | `Ask(ctx, q) (R, error)` | `AskAsync(ctx, q) <-chan Result[R]` | Sync returns `R`; Async runs in a goroutine returning a typed `<-chan Result[R]` future for parallel queries. |
+
+---
+
+## 3. Centralized Buses + Type-Safe Generic Queries (`Go stdlib`)
+
+Define ports in `internal/application/bus/` (or `internal/shared/bus/`) to prevent import cycles. Because Go does not allow type parameters on interface methods, expose centralized `CommandBus`, `EventBus`, and `QueryBus` interfaces paired with generic package helpers (`bus.Ask`, `bus.AskAsync`) for compile-time type safety:
 
 ```go
 package bus
 
 import "context"
 
-type CommandHandler[C any] interface {
-	Handle(ctx context.Context, cmd C) error
+type Command any
+type Query any
+type Event any
+
+type Result[R any] struct {
+	Value R
+	Err   error
 }
 
-type QueryHandler[Q any, R any] interface {
-	Handle(ctx context.Context, query Q) (R, error)
+type CommandBus interface {
+	Handle(ctx context.Context, cmd Command) error
+	HandleAsync(ctx context.Context, cmd Command) error
 }
 
-type Middleware[T any] func(next func(context.Context, T) error) func(context.Context, T) error
+type EventBus interface {
+	Dispatch(ctx context.Context, evt Event) error
+	DispatchAsync(ctx context.Context, evt Event) error
+}
 
-func Dispatch[C any](ctx context.Context, h CommandHandler[C], cmd C, mws ...Middleware[C]) error {
-	fn := h.Handle
-	for i := len(mws) - 1; i >= 0; i-- {
-		fn = mws[i](fn)
+type QueryBus interface {
+	Ask(ctx context.Context, q Query) (any, error)
+}
+
+func Ask[Q Query, R any](ctx context.Context, qb QueryBus, q Q) (R, error) {
+	raw, err := qb.Ask(ctx, q)
+	if err != nil {
+		var zero R
+		return zero, err
 	}
-	return fn(ctx, cmd)
+	res, ok := raw.(R)
+	if !ok {
+		var zero R
+		return zero, ErrUnexpectedQueryResult
+	}
+	return res, nil
 }
 
-func Ask[Q any, R any](ctx context.Context, h QueryHandler[Q, R], query Q) (R, error) {
-	return h.Handle(ctx, query)
+func AskAsync[Q Query, R any](ctx context.Context, qb QueryBus, q Q) <-chan Result[R] {
+	ch := make(chan Result[R], 1)
+	go func() {
+		defer close(ch)
+		val, err := Ask[Q, R](ctx, qb, q)
+		ch <- Result[R]{Value: val, Err: err}
+	}()
+	return ch
 }
 ```
 
-* Replaces PHP's untyped `mixed` return from `QueryBus::ask()` with compile-time type safety.
-* Bus middlewares (`Logging`, `Retry`, `Tx`) wrap `fn` cleanly without reflection.
+* Replaces PHP's untyped `mixed` return from `QueryBus::ask()` with compile-time type safety at call sites.
+* Wrap bus execution with `type Middleware func(next func(context.Context, any) error) func(context.Context, any) error` for `Logging`, `Retry`, or `Tx` without reflection.
 
 ---
 
-## 3. Async Commands (`handleAsync`) & Workers (`bin/console`)
+## 4. Async Transport (`HandleAsync` / `DispatchAsync`) & Workers (`bin/console`)
 
-Replicate Symfony Messenger `TransportNamesStamp` + `BusNameStamp` + `messenger:consume`:
+Replicate Symfony Messenger `TransportNamesStamp` + `BusNameStamp` + `messenger:consume` for both `CommandBus.HandleAsync` and `EventBus.DispatchAsync`:
 
 1. **JSON Envelope (Mimic Symfony `Stamps`):**
    ```go
@@ -61,7 +96,7 @@ Replicate Symfony Messenger `TransportNamesStamp` + `BusNameStamp` + `messenger:
        Payload       json.RawMessage `json:"payload"`
    }
    ```
-2. **Async Publisher Port (`internal/application/`):**
+2. **Async Publisher Port (`internal/application/bus/`):**
    ```go
    type AsyncPublisher interface {
        Publish(ctx context.Context, msgType string, payload any) error

@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.3] - 2026-12-07
+
+### Changed
+- **`php-to-go-migrator`**: Updated CQRS guidance in `cqs-and-messaging-stdlib.md` to centralized `CommandBus` (`Handle` / `HandleAsync`), `EventBus` (`Dispatch` / `DispatchAsync`), and `QueryBus` with type-safe generic `Ask` / `AskAsync` (`<-chan Result[R]`), and synchronized `folders-hexagonal-ddd-monorepo.md`, `bootstrapping-and-di.md`, `SKILL.md`, and `README.md`.
+
 ## [1.16.2] - 2026-12-07
 
 ### Changed
