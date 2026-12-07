@@ -5,7 +5,7 @@
 **Audience:** AI agents and platform engineers contributing to or maintaining skills in this repository.  
 **Standard:** [agentskills.io Open Specification](https://agentskills.io/specification)  
 **Documentation & Code Language:** English (all code, templates, scripts, and documentation).  
-**Version:** 1.16.0  
+**Version:** 1.16.1  
 
 ---
 
@@ -36,8 +36,6 @@ This repository is the canonical reference implementation and distribution packa
 │   ├── qrspi-methodology/        # 📦 Canonical Agent Skill Package
 │   │   ├── SKILL.md               # Canonical Agent Skill definition (agentskills.io)
 │   │   ├── README.md              # Public documentation and usage guide
-│   │   ├── hooks/
-│   │   │   └── prompt-hook.sh     # Agent Lifecycle Hook (Claude Code / Gemini CLI)
 │   │   ├── references/
 │   │   │   ├── stage-templates/   # Modular stage templates (1 file per QRSPI stage)
 │   │   │   │   ├── 1-question.md
@@ -126,7 +124,7 @@ Before proposing changes or creating releases, run the following verification su
 ./.github/scripts/verify-security.sh
 
 # 4. Verify ShellCheck on all scripts
-shellcheck .github/scripts/verify-security.sh skills/qrspi-methodology/scripts/verify-session.sh skills/qrspi-methodology/hooks/prompt-hook.sh skills/docker-and-orchestration/scripts/verify-docker-stack.sh
+shellcheck .github/scripts/verify-security.sh skills/qrspi-methodology/scripts/verify-session.sh skills/docker-and-orchestration/scripts/verify-docker-stack.sh
 ```
 
 ---

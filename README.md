@@ -63,8 +63,6 @@ Skills in this catalog are compatible with **77+ agent harnesses**, including:
 │   ├── qrspi-methodology/    # 📦 Canonical QRSPI Agent Skill Package
 │   │   ├── SKILL.md          # Canonical Agent Skill specification & prompt rules
 │   │   ├── README.md         # Detailed skill documentation & user guide
-│   │   ├── hooks/
-│   │   │   └── prompt-hook.sh # Agent Lifecycle Hook (Claude Code / Gemini CLI)
 │   │   ├── references/
 │   │   │   ├── stage-templates/ # Modular stage templates (1-question.md -> 5-implement.md)
 │   │   │   │   ├── 1-question.md

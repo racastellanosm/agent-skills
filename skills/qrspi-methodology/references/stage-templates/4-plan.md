@@ -8,6 +8,7 @@
 ---
 
 ## 4.1 Step-by-Step Atomic Checklist
+> *Command Execution Guardrail: Execute only project-local verification commands explicitly listed here and approved by the user at the Phase 4 gate.*
 
 - [ ] **Step 1: Declare Contracts & Types**
   - *Action:* Add interface definitions in `src/types/index.ts`.
