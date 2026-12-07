@@ -24,7 +24,9 @@ internal/bootstrap/
   logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
   ```
 * **`PDO` / `Doctrine DBAL` ➔ `database/sql`:**
-  Configure `db.SetMaxOpenConns(25)`, `db.SetMaxIdleConns(25)`, `db.SetConnMaxLifetime(5 * time.Minute)`, and close in `Container.Close()`.
+  Configure `db.SetMaxOpenConns(25)`, `db.SetMaxIdleConns(25)`, `db.SetConnMaxLifetime(5 * time.Minute)`, and close in `Container.Close()`. Always execute queries with `db.QueryContext(ctx, ...)` / `db.ExecContext(ctx, ...)` (never `db.Query` without `ctx`).
+* **`Guzzle` / Symfony `HttpClient` ➔ `&http.Client{Timeout: 10 * time.Second}`:**
+  Never use `http.DefaultClient` or `http.Get()` (infinite timeout). Wire a configured `&http.Client{Timeout: ...}` in `providers_infra.go` and always build requests with `http.NewRequestWithContext(ctx, ...)`.
 
 ---
 

@@ -14,6 +14,11 @@ PHP uses **PSR-4** (`1 file = 1 class`, autoloaded by namespace at runtime). Go 
 | `bin/console` / `artisan` | `cmd/console/main.go` or `cmd/worker/main.go` | Shares `internal/bootstrap` with `cmd/api` |
 | `app/` (`dependencies.php`, `routes.php`) | `internal/bootstrap/` | Explicit Composition Root |
 
+**Go Idiomatic Naming Rules (Zero PHP-isms):**
+* Drop the `Interface` suffix (`UserRepositoryInterface` ➔ `UserRepository`; concrete adapter `MySQLUserRepository`).
+* Avoid package-name stutter (`user.UserService` ➔ `user.Service`).
+* Avoid catch-all packages (`utils`, `helpers`, `common`).
+
 ---
 
 ## 2. Three Supported PHP Topologies
