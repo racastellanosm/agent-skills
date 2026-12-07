@@ -42,3 +42,109 @@ Both `public/index.php` and `bin/console` share the exact same `bootstrap.NewCon
   3. Listen for `os.Interrupt` / `syscall.SIGTERM` via `signal.NotifyContext` and call `srv.Shutdown(shutdownCtx)` for graceful shutdown.
 * **`cmd/console/main.go`:**
   * Uses `flag` / `os.Args` subcommands (`consume`, `failed:show`, `failed:retry`) reusing `Container` dependencies.
+
+### Canonical `cmd/api/main.go` Blueprint (`stdlib`)
+```go
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"your-module/internal/bootstrap"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	if err := run(ctx); err != nil {
+		slog.Error("application stopped with error", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context) error {
+	cfg := bootstrap.LoadConfig()
+	c, err := bootstrap.NewContainer(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	defer c.Close()
+
+	srv := &http.Server{
+		Addr:              ":" + cfg.ServerPort,
+		Handler:           bootstrap.NewRouter(c), // ServeMux + Middlewares
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	errCh := make(chan error, 1)
+	go func() { errCh <- srv.ListenAndServe() }()
+
+	select {
+	case err := <-errCh:
+		if !errors.Is(err, http.ErrServerClosed) {
+			return err
+		}
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		return srv.Shutdown(shutdownCtx)
+	}
+	return nil
+}
+```
+
+### Canonical `cmd/console/main.go` Blueprint (`stdlib`)
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"your-module/internal/bootstrap"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	if len(os.Args) < 2 {
+		slog.Error("missing subcommand", slog.String("usage", "console <consume|failed:show|failed:retry>"))
+		os.Exit(1)
+	}
+
+	cfg := bootstrap.LoadConfig()
+	c, err := bootstrap.NewContainer(ctx, cfg)
+	if err != nil {
+		slog.Error("failed to initialize container", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+	defer c.Close()
+
+	switch os.Args[1] {
+	case "consume":
+		err = c.Worker.Consume(ctx)
+	default:
+		err = fmt.Errorf("unknown subcommand: %s", os.Args[1])
+	}
+	if err != nil {
+		slog.Error("command failed", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+}
+```
