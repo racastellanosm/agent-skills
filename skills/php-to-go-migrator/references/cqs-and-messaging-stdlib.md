@@ -96,13 +96,8 @@ Replicate Symfony Messenger `TransportNamesStamp` + `BusNameStamp` + `messenger:
        Payload       json.RawMessage `json:"payload"`
    }
    ```
-2. **Async Publisher Port (`internal/application/bus/`):**
-   ```go
-   type AsyncPublisher interface {
-       Publish(ctx context.Context, msgType string, payload any) error
-   }
-   ```
-   Implemented in `internal/infrastructure/bus/amqp_publisher.go` (using `github.com/rabbitmq/amqp091-go` or a `database/sql` outbox table).
+2. **Internal Bus Transport (`internal/infrastructure/bus/`):**
+   * `CommandBus.HandleAsync` and `EventBus.DispatchAsync` publish serialized `Envelope` messages directly using an internal AMQP (`github.com/rabbitmq/amqp091-go`) or `database/sql` outbox transport owned by the concrete bus implementation—no separate `AsyncPublisher` application port is needed.
 3. **Worker Entrypoint (`cmd/worker/main.go` or `cmd/console/main.go`):**
    * Shares `internal/bootstrap.NewContainer(ctx, cfg)` with `cmd/api/main.go`.
    * Uses `signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)` for graceful shutdown.

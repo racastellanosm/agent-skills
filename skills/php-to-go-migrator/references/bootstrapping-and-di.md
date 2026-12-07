@@ -13,7 +13,7 @@ internal/bootstrap/
 ├── config.go           # os.Getenv() -> typed Config struct (replaces settings.php / .env)
 ├── container.go        # Container struct + NewContainer(ctx, cfg) + Close()
 ├── providers_infra.go  # log/slog (replaces Monolog) + database/sql pool (replaces PDO/DBAL)
-├── providers_bus.go    # CommandBus / QueryBus / EventBus / AsyncPublisher wiring
+├── providers_bus.go    # CommandBus / QueryBus / EventBus wiring
 ├── providers_http.go   # UseCases + HTTP Handlers wiring
 └── routes.go           # net/http.ServeMux + Middleware chain (replaces app/routes.php)
 ```

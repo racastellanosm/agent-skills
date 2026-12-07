@@ -60,7 +60,7 @@ In PHP, `App\Application\UseCase` often imports `App\Infrastructure\Bus\CommandB
 **Mandatory Fix (Dependency Inversion):**
 1. **Interfaces (Ports) belong to the consumer**, not the provider:
    * `Repository` interfaces live in `internal/domain/` (or `internal/<bc>/domain/`).
-   * `CommandBus`, `QueryBus`, `EventBus`, and `AsyncPublisher` interfaces live in `internal/application/bus/` (or `internal/shared/bus/`), never in `infrastructure`.
+   * `CommandBus`, `QueryBus`, and `EventBus` interfaces live in `internal/application/bus/` (or `internal/shared/bus/`), never in `infrastructure`.
 2. **Strict Dependency Direction:**
    * `domain` ➔ imports **nothing** from `application` or `infrastructure`.
    * `application` ➔ imports `domain` only.
