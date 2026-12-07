@@ -17,3 +17,6 @@ tmp/
 # Testing & Coverage
 coverage/
 .nyc_output/
+
+# QRSPI local sessions
+.qrspi/

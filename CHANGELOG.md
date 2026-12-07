@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-07
+
+### Added
+- **PHP to Go (`stdlib`) API Migrator Agent Skill (`php-to-go-migrator`)**:
+  - Canonical 100% Pure Declarative Markdown skill (`0` shell scripts) guiding step-by-step migration of PHP backend APIs (Laravel, Symfony, Slim/PSR, Hexagonal Architecture, CQS/CQRS, DDD, and multi-BC monorepos) to **Go 1.22+ `stdlib`**.
+  - Enforces zero web/routing/DI/ORM frameworks (`net/http.ServeMux`, `encoding/json`, `log/slog`, `database/sql`, `testing`, `net/http/httptest`) with a pragmatic `go.mod` allowlist for protocol drivers and test utilities.
+  - Includes 6 on-demand reference guides covering `PHP-TO-GO-MIGRATION-PLAN.md`, acyclic package mapping, generic CQS buses & async workers, HTTP/JSON parity, modular Composition Root DI, and testing/Hexagonal verification checklists.
+  - Added new catalog grouping *"Architecture & Language Migrations"* in `skills.sh.json`, synchronized `README.md` and `AGENTS.md`, and added `.qrspi/` to `.gitignore`.
+
 ## [1.15.1] - 2026-11-13
 
 ### Security & Changed

@@ -5,7 +5,7 @@
 **Audience:** AI agents and platform engineers contributing to or maintaining skills in this repository.  
 **Standard:** [agentskills.io Open Specification](https://agentskills.io/specification)  
 **Documentation & Code Language:** English (all code, templates, scripts, and documentation).  
-**Version:** 1.15.1  
+**Version:** 1.16.0  
 
 ---
 
@@ -67,6 +67,16 @@ This repository is the canonical reference implementation and distribution packa
 │           ├── sast-and-sca-containers.md # Semgrep SAST & Google OSV-Scanner container guide
 │           ├── container-and-iac-trivy.md # Aqua Trivy Dockerfile, Compose & image scanning
 │           └── secrets-and-code-review.md # Gitleaks & OWASP ASVS / NIST review checklist
+│   └── php-to-go-migrator/       # 📦 Canonical PHP-to-Go (stdlib) API Migrator Skill Package
+│       ├── SKILL.md               # Canonical Agent Skill definition (agentskills.io)
+│       ├── README.md              # Public documentation and equivalence matrix
+│       └── references/
+│           ├── migration-plan-template.md # Canonical PHP-TO-GO-MIGRATION-PLAN.md template
+│           ├── folders-hexagonal-ddd-monorepo.md # PSR-4, Hexagonal, DDD & Multi-BC mapping
+│           ├── cqs-and-messaging-stdlib.md # Generic CQS buses & async AMQP/workers
+│           ├── routing-and-http-stdlib.md # Go 1.22+ ServeMux, JSON parity & HttpErrorHandler
+│           ├── bootstrapping-and-di.md # Modular Composition Root, slog & dual cmd/ entrypoints
+│           └── testing-and-verification-checklist.md # Testing parity, go.mod & Hexagonal audit
 ├── .gitignore                     # OS and editor ignore rules
 ├── AGENTS.md                      # Agent governance, harnessing, and release protocols
 ├── CHANGELOG.md                   # Version release notes following Keep a Changelog

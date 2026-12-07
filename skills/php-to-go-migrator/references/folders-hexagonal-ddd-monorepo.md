@@ -1,0 +1,68 @@
+# Folders, Namespaces, Hexagonal, DDD & Monorepo Mapping
+
+PHP uses **PSR-4** (`1 file = 1 class`, autoloaded by namespace at runtime). Go uses **packages** (`1 directory = 1 package`, compiled statically) and **forbids circular imports (`import cycle not allowed`)**. Never mirror PHP folders blindly; translate them into an acyclic Go package graph.
+
+---
+
+## 1. Mental Model Translation
+
+| PHP Concept | Go Equivalent | Key Rule |
+| :--- | :--- | :--- |
+| `App\Domain\Reservation` (class) | `package domain` (`reservation.go`) | Group cohesive types in the same directory/package |
+| `public` / `private` / `protected` | `Exported` (Capitalized) / `unexported` (lowercase) | No `protected` or class inheritance; use composition |
+| `public/index.php` | `cmd/api/main.go` | Thin entrypoint calling `internal/bootstrap` |
+| `bin/console` / `artisan` | `cmd/console/main.go` or `cmd/worker/main.go` | Shares `internal/bootstrap` with `cmd/api` |
+| `app/` (`dependencies.php`, `routes.php`) | `internal/bootstrap/` | Explicit Composition Root |
+
+---
+
+## 2. Three Supported PHP Topologies
+
+### Topology A: Single-BC Hexagonal / CQS (e.g., Slim + Messenger)
+```text
+PHP Source                                  Go Target
+├── public/index.php                    ➔   ├── cmd/api/main.go
+├── bin/console                         ➔   ├── cmd/console/main.go
+├── app/{settings,dependencies,routes}  ➔   ├── internal/bootstrap/{config,container,routes}.go
+├── src/Domain/                         ➔   ├── internal/domain/
+├── src/Application/{Command,Query}/    ➔   ├── internal/application/{command,query}/
+└── src/Infrastructure/                 ➔   └── internal/infrastructure/{http,persistence,bus}/
+```
+
+### Topology B: Multi-BC DDD Monorepo (`src/<BC>/...`)
+```text
+PHP Source                                  Go Target
+├── src/Shared/Domain/                  ➔   ├── internal/shared/domain/
+├── src/Shared/Infrastructure/          ➔   ├── internal/shared/{bus,http,persistence}/
+├── src/Shopping/{Domain,Application,   ➔   ├── internal/shopping/{domain,application,
+│   Infrastructure}/                    ➔   │   infrastructure}/
+└── src/Billing/{Domain,Application,    ➔   └── internal/billing/{domain,application,
+    Infrastructure}/                        │   infrastructure}/
+```
+* **Cross-BC Isolation Rule:** `internal/shopping/*` MUST NEVER import `internal/billing/infrastructure`. Communicate across Bounded Contexts via `internal/shared/bus` (domain events) or explicit public contracts.
+
+### Topology C: Classic MVC (Laravel / Symfony Standard)
+```text
+PHP Source                                  Go Target
+├── app/Http/Controllers/               ➔   ├── internal/http/handlers/
+├── app/Http/Middleware/                ➔   ├── internal/http/middleware/
+├── app/Services/                       ➔   ├── internal/service/
+├── app/Models/ (or Entity/)            ➔   ├── internal/domain/
+└── app/Repositories/                   ➔   └── internal/repository/
+```
+
+---
+
+## 3. Golden Rule: Preventing Import Cycles
+
+In PHP, `App\Application\UseCase` often imports `App\Infrastructure\Bus\CommandBusInterface`, while `App\Infrastructure\Bus\CommandBus` imports `App\Application\Command\CommandInterface`. **In Go, this fails to compile.**
+
+**Mandatory Fix (Dependency Inversion):**
+1. **Interfaces (Ports) belong to the consumer**, not the provider:
+   * `Repository` interfaces live in `internal/domain/` (or `internal/<bc>/domain/`).
+   * `CommandBus`, `QueryBus`, and `AsyncPublisher` interfaces live in `internal/application/` (or `internal/shared/bus/`).
+2. **Strict Dependency Direction:**
+   * `domain` ➔ imports **nothing** from `application` or `infrastructure`.
+   * `application` ➔ imports `domain` only.
+   * `infrastructure` ➔ imports `application` and `domain` to implement their interfaces.
+   * `bootstrap` ➔ imports all layers to wire them together.
