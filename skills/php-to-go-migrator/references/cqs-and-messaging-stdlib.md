@@ -11,7 +11,7 @@ PHP applications using **Symfony Messenger**, **League Tactician**, or **Laravel
 
 ---
 
-## 2. Type-Safe Generic Sync Bus (`Go 1.22+ stdlib`)
+## 2. Type-Safe Generic Sync Bus (`Go stdlib`)
 
 Define ports in `internal/application/` (or `internal/shared/bus/`) to prevent import cycles:
 

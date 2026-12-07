@@ -14,7 +14,7 @@
 ## 2. Declarative `go.mod` Compliance Audit
 
 Before signing off on any migrated Go service, inspect `go.mod` directly:
-- [ ] **Go Version:** `go 1.22` or higher declared.
+- [ ] **Go Version:** Latest stable Go release declared in `go.mod` (verified via `go version`; never default to outdated `1.22` when a newer stable release is available).
 - [ ] **Zero Banned Frameworks:** Confirm NONE of `gin-gonic/gin`, `labstack/echo`, `gofiber/fiber`, `go-chi/chi`, `gorilla/mux`, `julienschmidt/httprouter`, `go.uber.org/fx`, `go.uber.org/dig`, `google/wire`, or `gorm.io/gorm` appear in `go.mod`.
 - [ ] **Only Approved External Dependencies:** Only protocol drivers required by the PHP app (`pgx`, `go-sql-driver/mysql`, `amqp091-go`, `go-redis`, `google/uuid`) and approved test utilities (`testify`, `go-sqlmock`, `testcontainers-go`).
 

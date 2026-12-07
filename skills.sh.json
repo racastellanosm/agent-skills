@@ -25,7 +25,7 @@
     },
     {
       "title": "Architecture & Language Migrations",
-      "description": "Step-by-step backend API migration guides enforcing Go 1.22+ standard library idioms, acyclic Hexagonal/DDD package design, and contract parity.",
+      "description": "Step-by-step backend API migration guides enforcing latest stable Go standard library idioms, acyclic Hexagonal/DDD package design, and contract parity.",
       "skills": [
         "php-to-go-migrator"
       ]

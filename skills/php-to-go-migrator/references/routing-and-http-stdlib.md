@@ -1,12 +1,12 @@
-# Routing, Middlewares & HTTP Parity (`Go 1.22+ stdlib`)
+# Routing, Middlewares & HTTP Parity (`Go stdlib`)
 
-Go 1.22+ `net/http.ServeMux` supports HTTP methods and path parameters natively, eliminating `chi`, `gorilla/mux`, `gin`, and `echo`.
+Modern Go `net/http.ServeMux` (1.22+ baseline, targeting the latest stable Go release) supports HTTP methods and path parameters natively, eliminating `chi`, `gorilla/mux`, `gin`, and `echo`.
 
 ---
 
 ## 1. Routing & Prefix Grouping
 
-| PHP Framework | PHP Route | Go 1.22+ `net/http.ServeMux` |
+| PHP Framework | PHP Route | Go `net/http.ServeMux` |
 | :--- | :--- | :--- |
 | **Slim 4** | `$app->get('/reservations/{id}', ...)` | `mux.Handle("GET /reservations/{id}", h)` |
 | **Laravel** | `Route::post('/orders', ...)` | `mux.Handle("POST /orders", h)` |
