@@ -17,6 +17,7 @@ Built and published in strict compliance with the [Agent Skills Open Specificati
 | [`qrspi-methodology`](skills/qrspi-methodology) | **Engineering Methodology** | Enforces the deterministic 5-phase engineering protocol (Question, Research, Structure, Plan, Implement) with turn-termination gates and living ADR. | Complex features, architectural refactors, multi-file bug investigations, system migrations. | [📖 User Guide](skills/qrspi-methodology/README.md) · [⚙️ Spec](skills/qrspi-methodology/SKILL.md) |
 | [`docker-and-orchestration`](skills/docker-and-orchestration) | **DevOps & Containerization** | Enforces Zero-Host-Dependencies containerized workflows using Docker, split Compose topologies, and universal Makefile orchestration. | Setting up Docker/Makefiles, writing multi-stage Dockerfiles, configuring Compose, standardizing local dev commands. | [📖 User Guide](skills/docker-and-orchestration/README.md) · [⚙️ Spec](skills/docker-and-orchestration/SKILL.md) |
 | [`secops-scanner`](skills/secops-scanner) | **Security & SecOps** | Enforces a 100% Dockerized security audit across SAST (Semgrep), SCA/Lockfiles (OSV-Scanner), Container/IaC (Trivy), Secrets (Gitleaks), and OWASP ASVS code review with Markdown report generation. | Security audits, SAST scans, dependency CVE checks, Dockerfile/image scans, pre-release security reviews. | [📖 User Guide](skills/secops-scanner/README.md) · [⚙️ Spec](skills/secops-scanner/SKILL.md) |
+| [`php-to-go-migrator`](skills/php-to-go-migrator) | **Architecture & Language Migrations** | Guides step-by-step migration of PHP backend APIs (Laravel, Symfony, Slim/PSR, Hexagonal, CQS, DDD, Multi-BC monorepos) to Go 1.22+ using only the standard library for routing, HTTP, DI, and logging. | Migrating PHP APIs to Go, mapping PSR-4 to Go packages, replacing PHP-DI/ServiceProviders, porting PHPUnit to `httptest`. | [📖 User Guide](skills/php-to-go-migrator/README.md) · [⚙️ Spec](skills/php-to-go-migrator/SKILL.md) |
 
 ---
 
@@ -93,6 +94,16 @@ Skills in this catalog are compatible with **77+ agent harnesses**, including:
 │           ├── sast-and-sca-containers.md # Semgrep SAST & Google OSV-Scanner container guide
 │           ├── container-and-iac-trivy.md # Aqua Trivy Dockerfile, Compose & image scanning
 │           └── secrets-and-code-review.md # Gitleaks & OWASP ASVS / NIST review checklist
+│   └── php-to-go-migrator/   # 📦 Canonical PHP-to-Go (stdlib) API Migrator Skill Package
+│       ├── SKILL.md          # Canonical Agent Skill specification (agentskills.io)
+│       ├── README.md         # Public documentation and equivalence matrix
+│       └── references/
+│           ├── migration-plan-template.md # Canonical PHP-TO-GO-MIGRATION-PLAN.md template
+│           ├── folders-hexagonal-ddd-monorepo.md # PSR-4, Hexagonal, DDD & Multi-BC mapping
+│           ├── cqs-and-messaging-stdlib.md # Generic CQS buses & async AMQP/workers
+│           ├── routing-and-http-stdlib.md # Go 1.22+ ServeMux, JSON parity & HttpErrorHandler
+│           ├── bootstrapping-and-di.md # Modular Composition Root, slog & dual cmd/ entrypoints
+│           └── testing-and-verification-checklist.md # Testing parity, go.mod & Hexagonal audit
 ├── AGENTS.md                 # Repository governance & agent directives
 ├── CHANGELOG.md              # Version history following Keep a Changelog
 ├── LICENSE                   # MIT License
