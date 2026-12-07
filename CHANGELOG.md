@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.1] - 2026-12-07
+
+### Security & Changed
+- **skills.sh Security Audit Remediation (`qrspi-methodology`, `secops-scanner`, `docker-and-orchestration`)**:
+  - **`qrspi-methodology`**: Removed `hooks/prompt-hook.sh` to eliminate `DYNAMIC_CONTEXT_INJECTION` warnings and reinforced untrusted-data and local-command guardrails in `2-research.md` and `4-plan.md` templates.
+  - **`secops-scanner`**: Eliminated all `/var/run/docker.sock` mounts (`PRIVILEGE_ESCALATION`) by using `docker save` + read-only tarball scanning (`trivy image --input`) for local images and direct remote image scans, and added an explicit Untrusted Data & Scanner Output Guardrail in `SKILL.md` and `audit-report-template.md`.
+  - **`docker-and-orchestration`**: Replaced external `"on-the-spot research"` wording in `multi-stage-dockerfiles.md` with local repository ground-truth inspection to resolve Snyk `W011` (`Third-party content exposure`).
+  - Bumped `qrspi-methodology`, `secops-scanner`, `docker-and-orchestration`, and `AGENTS.md` to `1.16.1` and synchronized repository documentation.
+
 ## [1.16.0] - 2026-12-07
 
 ### Added

@@ -25,7 +25,7 @@ When reviewing Trivy config output alongside the project's `Dockerfile`s, verify
 
 ## 2. Built Container Image Vulnerability Scanning
 
-To inspect the actual OS packages (`apk`, `dpkg`, `glibc`, `openssl`, `libcrypto`) and bundled application dependencies inside a locally built Docker image, mount the Docker socket into the ephemeral Trivy container:
+To inspect the actual OS packages (`apk`, `dpkg`, `glibc`, `openssl`, `libcrypto`) and bundled application dependencies inside a locally built Docker image **without mounting the host Docker socket**, export the image as a tarball and mount it read-only (`:ro`) into the ephemeral Trivy container:
 
 ### List Project Images First
 ```bash
@@ -34,19 +34,20 @@ docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}"
 
 ### Scan Specific Local Image for OS & Library CVEs
 ```bash
+docker save "<image-name:tag>" -o /tmp/image.tar && \
 docker run --rm --pull=always \
-  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v /tmp/image.tar:/tmp/image.tar:ro \
   aquasec/trivy:latest image \
   --scanners vuln \
   --severity CRITICAL,HIGH,MEDIUM \
-  "<image-name:tag>"
+  --input /tmp/image.tar && \
+rm -f /tmp/image.tar
 ```
 
-### Scan Base Runtime Images Directly (e.g. Bun, Node, Postgres, Caddy)
-You can also audit upstream base images used in `Dockerfile` and `docker-compose.yml`:
+### Scan Remote Base Runtime Images Directly (e.g. Bun, Node, Postgres, Caddy)
+You can audit upstream base images directly without any local socket or tarball:
 ```bash
 docker run --rm --pull=always \
-  -v /var/run/docker.sock:/var/run/docker.sock \
   aquasec/trivy:latest image \
   --severity CRITICAL,HIGH \
   oven/bun:1.4-distroless
@@ -56,13 +57,15 @@ docker run --rm --pull=always \
 
 ## 3. Caching Trivy Vulnerability DB (Faster Repeated Scans)
 
-When scanning multiple images in a single audit session, mount a persistent Docker volume (`trivy-cache`) so Trivy downloads the vulnerability database only once:
+When scanning multiple local images in a single audit session, mount a persistent Docker volume (`trivy-cache`) alongside the read-only image tarball so Trivy downloads the vulnerability database only once:
 
 ```bash
+docker save "<image-name:tag>" -o /tmp/image.tar && \
 docker run --rm --pull=always \
-  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v /tmp/image.tar:/tmp/image.tar:ro \
   -v trivy-cache:/root/.cache/ \
   aquasec/trivy:latest image \
   --severity CRITICAL,HIGH \
-  "<image-name:tag>"
+  --input /tmp/image.tar && \
+rm -f /tmp/image.tar
 ```

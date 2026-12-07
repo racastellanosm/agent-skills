@@ -41,7 +41,7 @@ printf "%b====================================================================%b
 
 # 1. Shell Script Security & Anti-Malware Patterns
 log_info "1/3. Auditing production shell scripts for reverse shells, eval loops, and obfuscation..."
-AUDIT_TARGETS="install.sh skills/qrspi-methodology/hooks/prompt-hook.sh skills/qrspi-methodology/scripts/verify-session.sh"
+AUDIT_TARGETS="install.sh skills/qrspi-methodology/scripts/verify-session.sh"
 
 for file in $AUDIT_TARGETS; do
   if [ -f "$file" ]; then
