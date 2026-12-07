@@ -5,7 +5,7 @@
 **Audience:** AI agents and platform engineers contributing to or maintaining skills in this repository.  
 **Standard:** [agentskills.io Open Specification](https://agentskills.io/specification)  
 **Documentation & Code Language:** English (all code, templates, scripts, and documentation).  
-**Version:** 1.16.1  
+**Version:** 1.16.2  
 
 ---
 
@@ -16,7 +16,7 @@ This repository is the canonical reference implementation and distribution packa
 1. **Strict agentskills.io Compliance:** `SKILL.md` must adhere to the open specification. The YAML frontmatter must validate with valid kebab-case name, description under 1024 characters with explicit semantic triggers, and standard metadata.
 2. **Progressive Disclosure Architecture:** Keep `SKILL.md` token-light (< 500 tokens for discovery). Defer granular checklists and stage templates to `references/` for on-demand retrieval.
 3. **Pure POSIX Compliance (Zero Host Dependencies):** All shell scripts (`.github/scripts/*.sh`, `skills/*/scripts/*.sh`, `skills/*/hooks/*.sh`) must be pure POSIX `/bin/sh`-compliant, executable across macOS, Linux, and BSD without requiring bash, python, or external dependencies.
-4. **Dogfooding & Modular Persistence:** Any complex feature or refactoring must use the modular session structure (`INDEX.md` and `YYYY-MM-DD-<slug>/1-question.md` through `5-implement.md`). By default, sessions live under `.qrspi/`, with configurable support for `.docs/`, `.implementations/`, or `.sessions/` defined in `AGENTS.md` or user preference.
+4. **Dogfooding & Modular Persistence:** Any complex feature or refactoring must use the modular session structure (`INDEX.md` and `YYYY-MM-DD-<slug>/1-question.md` through `5-implement.md`). By default, sessions live under `.qrspi/`, with configurable support for `.docs/`, `.implementations/`, or `.sessions/` defined in `AGENTS.md` or user preference. In this repository, `.qrspi/` is gitignored and kept local-only. Phase 4 execution plans (`4-plan.md`) for new skills or releases must explicitly include the PR creation and user review gate from Section 6.
 5. **Mandatory Turn Termination & User Sign-Off:** Exactly one phase executed per turn. After persisting each phase artifact, the agent MUST stop calling tools, output its summary/questions, and end its turn, waiting for explicit user approval before advancing.
 
 ---
@@ -72,7 +72,7 @@ This repository is the canonical reference implementation and distribution packa
 │           ├── migration-plan-template.md # Canonical PHP-TO-GO-MIGRATION-PLAN.md template
 │           ├── folders-hexagonal-ddd-monorepo.md # PSR-4, Hexagonal, DDD & Multi-BC mapping
 │           ├── cqs-and-messaging-stdlib.md # Generic CQS buses & async AMQP/workers
-│           ├── routing-and-http-stdlib.md # Go 1.22+ ServeMux, JSON parity & HttpErrorHandler
+│           ├── routing-and-http-stdlib.md # Modern stdlib ServeMux, JSON parity & HttpErrorHandler
 │           ├── bootstrapping-and-di.md # Modular Composition Root, slog & dual cmd/ entrypoints
 │           └── testing-and-verification-checklist.md # Testing parity, go.mod & Hexagonal audit
 ├── .gitignore                     # OS and editor ignore rules
@@ -166,6 +166,7 @@ flowchart LR
    ```bash
    rtk gh pr merge --squash --delete-branch
    ```
+   > If `main` branch protection blocks `gh pr merge` with `REVIEW_REQUIRED` on this single-owner repository after all CI checks pass, ask the user before running `gh pr merge --squash --delete-branch --admin` (never use `--admin` unprompted).
 7. **Sync Local Main & Create Tag:** Switch to `main`, pull the merge commit, and create the annotated tag:
    ```bash
    rtk git checkout main
@@ -196,3 +197,8 @@ All software engineers and AI coding assistants **MUST strictly verify documenta
    - [ ] No machine-specific absolute host paths (`/Users/...` or `file:///...`).
    - [ ] All shell scripts pass POSIX and shellcheck audits.
    - [ ] English language standard applied to all technical documents, comments, and schemas.
+3. **`skills.sh` Security & Supply-Chain Guardrails:**
+   - [ ] Prefer 100% Pure Declarative Markdown (`0` `.sh` scripts or lifecycle hooks) for new skills under `skills/<slug>/`.
+   - [ ] Zero `/var/run/docker.sock` mounts in skill instructions (use read-only tarball `--input` or direct remote scans).
+   - [ ] Mandatory Untrusted Data & Prompt Injection guardrail whenever a skill reads target repo files or external CLI/scanner outputs.
+   - [ ] No instructions to fetch arbitrary third-party web pages (`"on-the-spot research"`); ground analysis in local repository manifests and lockfiles.

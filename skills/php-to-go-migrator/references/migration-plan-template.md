@@ -8,7 +8,7 @@ Always generate `PHP-TO-GO-MIGRATION-PLAN.md` at the target project root after *
 # PHP to Go (`stdlib`) Migration Plan — <Project Name>
 
 **Date:** YYYY-MM-DD  
-**Go Target Version:** `go 1.22+`  
+**Go Target Version:** `Latest stable Go release (detected via go version; never pin outdated 1.22)`  
 **Detected PHP Framework:** `<Laravel | Symfony | Slim 4 | Vanilla PSR-4>`  
 **Detected Architecture:** `<Single-BC Hexagonal/CQS | Multi-BC DDD Monorepo | Classic MVC>`  
 
