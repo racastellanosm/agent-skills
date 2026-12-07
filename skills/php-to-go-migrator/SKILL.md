@@ -57,7 +57,7 @@ Guides AI agents and engineers to migrate PHP backend APIs to the **latest stabl
 
 * **[Migration Plan Template](references/migration-plan-template.md)**: Canonical `PHP-TO-GO-MIGRATION-PLAN.md` structure, dependency policy table, and parity matrix.
 * **[Folders, Hexagonal, DDD & Monorepos](references/folders-hexagonal-ddd-monorepo.md)**: Translating PSR-4 (Laravel, Symfony, Slim, Multi-BC `src/<BC>/...`) to Go packages without import cycles.
-* **[CQS & Messaging (`stdlib`)](references/cqs-and-messaging-stdlib.md)**: Centralized `CommandBus`/`QueryBus`/`EventBus` (`Handle`/`Ask`/`Dispatch` sync & async), Bus Middlewares, async `Envelope` publishers, and `cmd/worker` consumers.
+* **[CQS & Messaging (`stdlib`)](references/cqs-and-messaging-stdlib.md)**: Centralized `CommandBus`/`QueryBus`/`EventBus` (`Handle`/`Ask`/`Dispatch` sync & async), Bus Middlewares, async broker/outbox transports, and `cmd/worker` consumers.
 * **[Routing & HTTP (`stdlib`)](references/routing-and-http-stdlib.md)**: Modern `net/http.ServeMux`, `http.StripPrefix`, PSR-15 middleware chaining, `HttpErrorHandler`, JSON parity, and `r.Context()`.
 * **[Bootstrapping & DI](references/bootstrapping-and-di.md)**: Explicit Composition Root mimicking `PHP-DI`/`ServiceProvider`/`services.yaml`, dual `cmd/api` + `cmd/console`, and graceful shutdown.
 * **[Testing & Verification Checklist](references/testing-and-verification-checklist.md)**: Porting PHPUnit/Prophecy/Pest to `testing` + `httptest` (+ allowed helpers) and declarative `go.mod`/Hexagonal audits.

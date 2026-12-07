@@ -15,7 +15,7 @@ PHP applications using **Symfony Messenger**, **League Tactician**, or **Laravel
 
 | Message Type | Cardinality | Sync Method | Async Method | Go `stdlib` Semantics |
 | :--- | :---: | :--- | :--- | :--- |
-| **Command** | `1 ➔ 1` | `Handle(ctx, cmd) error` | `HandleAsync(ctx, cmd) error` | Sync runs in-memory; Async publishes an `Envelope` to queue/outbox. |
+| **Command** | `1 ➔ 1` | `Handle(ctx, cmd) error` | `HandleAsync(ctx, cmd) error` | Sync runs in-memory; Async publishes the pure JSON payload + broker headers (or outbox row). |
 | **Event** | `1 ➔ 0..N` | `Dispatch(ctx, evt) error` | `DispatchAsync(ctx, evt) error` | Fan-out to multiple in-memory listeners (sync) or broker/topic (async). |
 | **Query** | `1 ➔ 1` | `Ask(ctx, q) (R, error)` | `AskAsync(ctx, q) <-chan Result[R]` | Sync returns `R`; Async runs in a goroutine returning a typed `<-chan Result[R]` future for parallel queries. |
 
@@ -85,20 +85,15 @@ func AskAsync[Q Query, R any](ctx context.Context, qb QueryBus, q Q) <-chan Resu
 
 ## 4. Async Transport (`HandleAsync` / `DispatchAsync`) & Workers (`bin/console`)
 
-Replicate Symfony Messenger `TransportNamesStamp` + `BusNameStamp` + `messenger:consume` for both `CommandBus.HandleAsync` and `EventBus.DispatchAsync`:
+**Do NOT replicate Symfony's `Envelope` + `Stamps[]` in memory.** In Go, `context.Context` already carries execution metadata (`correlation_id`, trace IDs, deadlines) while commands and events remain pure domain/application structs.
 
-1. **JSON Envelope (Mimic Symfony `Stamps`):**
-   ```go
-   type Envelope struct {
-       MessageType   string          `json:"message_type"`
-       CorrelationID string          `json:"correlation_id"`
-       Attempt       int             `json:"attempt"`
-       Payload       json.RawMessage `json:"payload"`
-   }
-   ```
-2. **Internal Bus Transport (`internal/infrastructure/bus/`):**
-   * `CommandBus.HandleAsync` and `EventBus.DispatchAsync` publish serialized `Envelope` messages directly using an internal AMQP (`github.com/rabbitmq/amqp091-go`) or `database/sql` outbox transport owned by the concrete bus implementation—no separate `AsyncPublisher` application port is needed.
+1. **Pure JSON Payload + Native Broker Headers (Default for AMQP / Kafka / NATS):**
+   * `CommandBus.HandleAsync` and `EventBus.DispatchAsync` serialize only the Command/Event struct as the JSON body (`encoding/json`).
+   * Delivery metadata (`Type`, `MessageId`, `CorrelationId`, `x-attempt`) travels in native broker headers (CloudEvents binary mode).
+2. **Broker-Agnostic Wrapper / SQL Outbox (Optional):**
+   * Only inside `internal/infrastructure/bus/`, use dedicated SQL outbox columns or a minimal CloudEvents-style JSON wrapper (`id`, `type`, `occurred_at`, `data`) when the transport lacks native headers.
+   * *Strangler Fig Coexistence:* If Go and Symfony Messenger temporarily share the same AMQP queue, map `type` and `X-Message-Stamp-*` headers strictly inside the AMQP infrastructure adapter.
 3. **Worker Entrypoint (`cmd/worker/main.go` or `cmd/console/main.go`):**
    * Shares `internal/bootstrap.NewContainer(ctx, cfg)` with `cmd/api/main.go`.
    * Uses `signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)` for graceful shutdown.
-   * Routes `Envelope.MessageType` via a `map[string]func(context.Context, json.RawMessage) error` registry, with explicit retry/DLQ handling.
+   * Routes incoming messages by the broker `Type` header via a `map[string]func(context.Context, []byte) error` registry, with explicit retry/DLQ handling.
