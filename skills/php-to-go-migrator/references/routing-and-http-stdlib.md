@@ -49,15 +49,20 @@ type AppHandler func(w http.ResponseWriter, r *http.Request) error
 func Handle(logger *slog.Logger, fn AppHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := fn(w, r); err != nil {
-			// Map domain/validation errors to exact PHP HTTP status codes & JSON envelope
-			logger.ErrorContext(r.Context(), "request failed", slog.String("error", err.Error()))
-			WriteJSON(w, http.StatusInternalServerError, map[string]string{
-				"message": "An error while processing your request. Please try again later.",
-			})
+			switch {
+			case errors.Is(err, domain.ErrNotFound):
+				WriteJSON(w, http.StatusNotFound, map[string]string{"message": err.Error()})
+			default:
+				logger.ErrorContext(r.Context(), "request failed", slog.String("error", err.Error()))
+				WriteJSON(w, http.StatusInternalServerError, map[string]string{
+					"message": "An error while processing your request. Please try again later.",
+				})
+			}
 		}
 	}
 }
 ```
+* **Idiomatic Error Wrapping:** Define sentinel/domain errors (`var ErrNotFound = errors.New("not found")`), wrap lower-level errors with `fmt.Errorf("...: %w", err)`, and match in `HttpErrorHandler` using `errors.Is` / `errors.As` (never compare `err.Error()` strings).
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: php-to-go-migrator
 description: Guides step-by-step migration of PHP backend APIs (Laravel, Symfony, Slim/PSR, Hexagonal, CQS/CQRS, DDD, and multi-BC monorepos) to the latest stable Go release using only the standard library for routing, HTTP, DI, and logging. Triggers when migrating PHP services to Go, mapping PSR-4 namespaces to Go packages, replacing PHP-DI/ServiceProviders, or porting PHPUnit suites to net/http/httptest.
-version: 1.16.2
+version: 1.16.3
 author: Raul Castellanos
 license: MIT
 compatibility:
@@ -57,7 +57,7 @@ Guides AI agents and engineers to migrate PHP backend APIs to the **latest stabl
 
 * **[Migration Plan Template](references/migration-plan-template.md)**: Canonical `PHP-TO-GO-MIGRATION-PLAN.md` structure, dependency policy table, and parity matrix.
 * **[Folders, Hexagonal, DDD & Monorepos](references/folders-hexagonal-ddd-monorepo.md)**: Translating PSR-4 (Laravel, Symfony, Slim, Multi-BC `src/<BC>/...`) to Go packages without import cycles.
-* **[CQS & Messaging (`stdlib`)](references/cqs-and-messaging-stdlib.md)**: Generic Go `stdlib` `CommandBus`/`QueryBus`, Bus Middlewares, async `Envelope` publishers, and `cmd/worker` consumers.
+* **[CQS & Messaging (`stdlib`)](references/cqs-and-messaging-stdlib.md)**: Centralized `CommandBus`/`QueryBus`/`EventBus` (`Handle`/`Ask`/`Dispatch` sync & async), Bus Middlewares, async broker/outbox transports, and `cmd/worker` consumers.
 * **[Routing & HTTP (`stdlib`)](references/routing-and-http-stdlib.md)**: Modern `net/http.ServeMux`, `http.StripPrefix`, PSR-15 middleware chaining, `HttpErrorHandler`, JSON parity, and `r.Context()`.
 * **[Bootstrapping & DI](references/bootstrapping-and-di.md)**: Explicit Composition Root mimicking `PHP-DI`/`ServiceProvider`/`services.yaml`, dual `cmd/api` + `cmd/console`, and graceful shutdown.
 * **[Testing & Verification Checklist](references/testing-and-verification-checklist.md)**: Porting PHPUnit/Prophecy/Pest to `testing` + `httptest` (+ allowed helpers) and declarative `go.mod`/Hexagonal audits.
