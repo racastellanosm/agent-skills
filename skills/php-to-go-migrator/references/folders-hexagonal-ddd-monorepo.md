@@ -16,7 +16,9 @@ PHP uses **PSR-4** (`1 file = 1 class`, autoloaded by namespace at runtime). Go 
 
 **Go Idiomatic Naming Rules (Zero PHP-isms):**
 * Drop the `Interface` suffix (`UserRepositoryInterface` ➔ `UserRepository`; concrete adapter `MySQLUserRepository`).
-* Avoid package-name stutter (`user.UserService` ➔ `user.Service`).
+* Avoid package-name stutter (`user.UserService` ➔ `user.Service`, `command.CreatePendingReservationCommand` ➔ `command.CreatePendingReservation`, `query.GetReservationByIdQuery` ➔ `query.GetReservationByID`).
+* Use Go acronym casing (`ID`, `HTTP`, `URL` ➔ `GetReservationByID`, never `GetReservationById`).
+* Enforce single-responsibility use cases: do not blindly port PHP God-UseCases or technical orchestrators (e.g., `QueryCommandUseCase`) that mix unrelated queries and sync/async commands; split by domain responsibility or invoke buses directly.
 * Avoid catch-all packages (`utils`, `helpers`, `common`).
 
 ---
