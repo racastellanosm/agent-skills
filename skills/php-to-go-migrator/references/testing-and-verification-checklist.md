@@ -50,6 +50,7 @@ Before signing off on any migrated Go service, inspect `go.mod` directly:
 - [ ] **JSON Parity:** Empty slices initialized with `make([]T, 0)` (serialize as `[]`, not `null`), nullable fields use `*T`.
 - [ ] **Server Timeouts & Shutdown:** `&http.Server{}` defines `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`, and graceful `Shutdown()`.
 - [ ] **Context, Client Timeouts & Error Handling:** `db.QueryContext`/`ExecContext` used everywhere, no `http.DefaultClient` / `http.Get()`, and `errors.Is`/`errors.As` used instead of string comparison.
+- [ ] **Native Go Idioms:** Native Go DSNs without PHP `pdo-mysql://` parsers, structured `slog` attributes without `fmt.Sprintf`, `run(ctx)` in `cmd/*` so `os.Exit` never bypasses `defer c.Close()`, and Go acronym casing (`ID`, `HTTP`, `URL`).
 
 ---
 

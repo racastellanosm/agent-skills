@@ -96,4 +96,4 @@ func AskAsync[Q Query, R any](ctx context.Context, qb QueryBus, q Q) <-chan Resu
 3. **Worker Entrypoint (`cmd/worker/main.go` or `cmd/console/main.go`):**
    * Shares `internal/bootstrap.NewContainer(ctx, cfg)` with `cmd/api/main.go`.
    * Uses `signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)` for graceful shutdown.
-   * Routes incoming messages by the broker `Type` header via a `map[string]func(context.Context, []byte) error` registry, with explicit retry/DLQ handling.
+   * Routes incoming messages by the broker `Type` header via a single shared handler registry between `CommandBus` and `Worker` (e.g., `HandleRaw(ctx, msgType, body)`), avoiding duplicate handler registration and enforcing explicit retry/DLQ handling.

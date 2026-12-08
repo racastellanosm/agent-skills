@@ -23,8 +23,10 @@ internal/bootstrap/
   ```go
   logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
   ```
+  Pass dynamic values as structured attributes (`slog.String`, `slog.Time`), never `fmt.Sprintf(...)` inside the log message.
 * **`PDO` / `Doctrine DBAL` ➔ `database/sql`:**
   Configure `db.SetMaxOpenConns(25)`, `db.SetMaxIdleConns(25)`, `db.SetConnMaxLifetime(5 * time.Minute)`, and close in `Container.Close()`. Always execute queries with `db.QueryContext(ctx, ...)` / `db.ExecContext(ctx, ...)` (never `db.Query` without `ctx`).
+  * **Native Go Env/DSN Rule:** Migrate `MYSQL_DSN` / env vars directly to native Go driver formats (`user:pass@tcp(host:3306)/db?parseTime=true` or `mysql.NewConfig().FormatDSN()`) and replace leftover PHP defaults (`slim-*`). Do NOT write runtime parsers for `pdo-mysql://` strings unless sharing an immutable live secret during a Strangler Fig cutover.
 * **`Guzzle` / Symfony `HttpClient` ➔ `&http.Client{Timeout: 10 * time.Second}`:**
   Never use `http.DefaultClient` or `http.Get()` (infinite timeout). Wire a configured `&http.Client{Timeout: ...}` in `providers_infra.go` and always build requests with `http.NewRequestWithContext(ctx, ...)`.
 
@@ -125,28 +127,29 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	if len(os.Args) < 2 {
-		slog.Error("missing subcommand", slog.String("usage", "console <consume|failed:show|failed:retry>"))
+	if err := run(ctx, os.Args[1:]); err != nil {
+		slog.Error("console command failed", slog.String("error", err.Error()))
 		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, args []string) error {
+	if len(args) < 1 {
+		return fmt.Errorf("usage: console <consume|failed:show|failed:retry>")
 	}
 
 	cfg := bootstrap.LoadConfig()
 	c, err := bootstrap.NewContainer(ctx, cfg)
 	if err != nil {
-		slog.Error("failed to initialize container", slog.String("error", err.Error()))
-		os.Exit(1)
+		return fmt.Errorf("init container: %w", err)
 	}
 	defer c.Close()
 
-	switch os.Args[1] {
+	switch args[0] {
 	case "consume":
-		err = c.Worker.Consume(ctx)
+		return c.Worker.Consume(ctx)
 	default:
-		err = fmt.Errorf("unknown subcommand: %s", os.Args[1])
-	}
-	if err != nil {
-		slog.Error("command failed", slog.String("error", err.Error()))
-		os.Exit(1)
+		return fmt.Errorf("unknown subcommand: %s", args[0])
 	}
 }
 ```
