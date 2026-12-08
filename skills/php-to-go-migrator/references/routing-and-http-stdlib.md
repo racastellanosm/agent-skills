@@ -13,6 +13,7 @@ Modern Go `net/http.ServeMux` (1.22+ baseline, targeting the latest stable Go re
 | **Symfony** | `#[Route('/users/{id}', methods: ['DELETE'])]` | `mux.Handle("DELETE /users/{id}", h)` |
 
 * **Read Path Params:** `id := r.PathValue("id")`.
+* **Distroless-Friendly Healthcheck (`GET /healthz`):** Expose `GET /healthz` returning `200 OK` (and optionally a `console healthcheck` subcommand) since Distroless production containers omit `curl` and `wget`.
 * **Route Groups (`/api/v1`):**
   ```go
   rootMux := http.NewServeMux()

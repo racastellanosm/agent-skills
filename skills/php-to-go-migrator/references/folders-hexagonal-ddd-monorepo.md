@@ -13,6 +13,7 @@ PHP uses **PSR-4** (`1 file = 1 class`, autoloaded by namespace at runtime). Go 
 | `public/index.php` | `cmd/api/main.go` | Thin entrypoint calling `internal/bootstrap` |
 | `bin/console` / `artisan` | `cmd/console/main.go` or `cmd/worker/main.go` | Shares `internal/bootstrap` with `cmd/api` |
 | `app/` (`dependencies.php`, `routes.php`) | `internal/bootstrap/` | Explicit Composition Root |
+| `src/Infrastructure/Controller/` | `internal/infrastructure/http/` | Go `net/http` calls HTTP controllers *handlers* (`http.Handler`); CQRS `Command`/`Query` handlers stay co-located with their messages in `internal/application/{command,query}/` just like in PHP |
 
 **Go Idiomatic Naming Rules (Zero PHP-isms):**
 * Drop the `Interface` suffix (`UserRepositoryInterface` ➔ `UserRepository`; concrete adapter `MySQLUserRepository`).
@@ -33,7 +34,7 @@ PHP Source                                  Go Target
 ├── app/{settings,dependencies,routes}  ➔   ├── internal/bootstrap/{config,container,routes}.go
 ├── src/Domain/                         ➔   ├── internal/domain/
 ├── src/Application/{Command,Query,Event}/    ➔   ├── internal/application/{command,query,event}/
-└── src/Infrastructure/                 ➔   └── internal/infrastructure/{http,persistence,bus}/
+└── src/Infrastructure/                 ➔   └── internal/infrastructure/{http,cli,persistence,bus}/
 ```
 
 ### Topology B: Multi-BC DDD Monorepo (`src/<BC>/...`)

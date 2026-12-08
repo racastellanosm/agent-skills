@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.5] - 2026-12-08
+
+### Changed
+- **`php-to-go-migrator`**: Added Google Distroless multi-stage `Dockerfile` blueprint (`gcr.io/distroless/static-debian12:nonroot` with pinned `golang:<version>-alpine`), modular CLI commands under `internal/infrastructure/cli/` (`Command` interface + `Registry`), `GET /healthz` Distroless healthcheck, `Makefile` `test-functional` dependency fix (omitting `--no-deps`), and explicit terminology mapping distinguishing Go HTTP Handlers (PHP Controllers) from CQRS Application Handlers.
+
 ## [1.16.4] - 2026-12-08
 
 ### Changed
