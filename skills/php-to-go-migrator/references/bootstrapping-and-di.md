@@ -14,6 +14,7 @@ internal/bootstrap/
 ├── container.go        # Container struct + NewContainer(ctx, cfg) + Close()
 ├── providers_infra.go  # log/slog (replaces Monolog) + database/sql pool (replaces PDO/DBAL)
 ├── providers_bus.go    # CommandBus / QueryBus / EventBus wiring
+├── providers_cli.go    # CLI Command registry wiring (internal/infrastructure/cli/)
 ├── providers_http.go   # UseCases + HTTP Handlers wiring
 └── routes.go           # net/http.ServeMux + Middleware chain (replaces app/routes.php)
 ```
@@ -26,7 +27,7 @@ internal/bootstrap/
   Pass dynamic values as structured attributes (`slog.String`, `slog.Time`), never `fmt.Sprintf(...)` inside the log message.
 * **`PDO` / `Doctrine DBAL` ➔ `database/sql`:**
   Configure `db.SetMaxOpenConns(25)`, `db.SetMaxIdleConns(25)`, `db.SetConnMaxLifetime(5 * time.Minute)`, and close in `Container.Close()`. Always execute queries with `db.QueryContext(ctx, ...)` / `db.ExecContext(ctx, ...)` (never `db.Query` without `ctx`).
-  * **Native Go Env/DSN Rule:** Migrate `MYSQL_DSN` / env vars directly to native Go driver formats (`user:pass@tcp(host:3306)/db?parseTime=true` or `mysql.NewConfig().FormatDSN()`) and replace leftover PHP defaults (`slim-*`). Do NOT write runtime parsers for `pdo-mysql://` strings unless sharing an immutable live secret during a Strangler Fig cutover.
+  * **Native Go Env/DSN Rule:** Migrate `MYSQL_DSN` / env vars directly to native Go driver formats (`user:pass@tcp(host:3306)/db?parseTime=true` or `mysql.NewConfig().FormatDSN()`), replace leftover PHP defaults/vhosts (`slim.*`), and parameterize `docker-compose.yml` credentials via `.env`. Do NOT write runtime parsers for `pdo-mysql://` strings unless sharing an immutable live secret during a Strangler Fig cutover.
 * **`Guzzle` / Symfony `HttpClient` ➔ `&http.Client{Timeout: 10 * time.Second}`:**
   Never use `http.DefaultClient` or `http.Get()` (infinite timeout). Wire a configured `&http.Client{Timeout: ...}` in `providers_infra.go` and always build requests with `http.NewRequestWithContext(ctx, ...)`.
 
@@ -114,7 +115,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -134,22 +134,49 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
-	if len(args) < 1 {
-		return fmt.Errorf("usage: console <consume|failed:show|failed:retry>")
-	}
-
 	cfg := bootstrap.LoadConfig()
 	c, err := bootstrap.NewContainer(ctx, cfg)
 	if err != nil {
-		return fmt.Errorf("init container: %w", err)
+		return err
 	}
 	defer c.Close()
 
-	switch args[0] {
-	case "consume":
-		return c.Worker.Consume(ctx)
-	default:
-		return fmt.Errorf("unknown subcommand: %s", args[0])
-	}
+	return c.CLI.Run(ctx, args)
 }
+```
+
+### Modular CLI Commands (`internal/infrastructure/cli/`)
+Keep `cmd/console/main.go` thin by placing each subcommand in its own file (`consume_command.go`, `failed_show_command.go`, etc.) with its own `flag.NewFlagSet` and isolated unit tests:
+```go
+package cli
+
+type Command interface {
+	Name() string
+	Description() string
+	Run(ctx context.Context, args []string) error
+}
+```
+Wire all commands into a `Registry` inside `internal/bootstrap/providers_cli.go`.
+
+---
+
+## 3. Multi-Stage Production `Dockerfile` (Google Distroless)
+
+Use a pinned `golang:<latest-stable>-alpine` builder and **`gcr.io/distroless/static-debian12:nonroot`** in production for minimal attack surface (zero shell, built-in `ca-certificates`, `tzdata`, and `nonroot` user `65532:65532`):
+
+```dockerfile
+FROM golang:<latest-stable>-alpine AS builder
+WORKDIR /app
+COPY go.mod go.sum* ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /bin/api ./cmd/api && \
+    CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /bin/console ./cmd/console
+
+FROM gcr.io/distroless/static-debian12:nonroot AS production
+COPY --from=builder /bin/api /bin/api
+COPY --from=builder /bin/console /bin/console
+USER nonroot:nonroot
+EXPOSE 8080
+ENTRYPOINT ["/bin/api"]
 ```

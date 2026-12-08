@@ -26,10 +26,10 @@ When the PHP repository defines multiple suites in `phpunit.xml` (e.g., `unit` +
 * **Recommended `Makefile` Targets (aligned with `docker-and-orchestration`):**
   ```makefile
   test-unit: ## Run fast unit tests (zero external infra)
-  	go test -race ./...
+  	$(COMPOSE_DEV) run --rm --no-deps api go test -race ./...
 
-  test-functional: ## Run Docker-backed black-box functional tests
-  	go test -race -tags=functional ./tests/functional/...
+  test-functional: ## Run Docker-backed black-box functional tests (starts DB/broker deps)
+  	$(COMPOSE_DEV) run --rm api go test -race -tags=functional ./tests/functional/...
   ```
 
 ---
@@ -51,6 +51,7 @@ Before signing off on any migrated Go service, inspect `go.mod` directly:
 - [ ] **Server Timeouts & Shutdown:** `&http.Server{}` defines `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`, and graceful `Shutdown()`.
 - [ ] **Context, Client Timeouts & Error Handling:** `db.QueryContext`/`ExecContext` used everywhere, no `http.DefaultClient` / `http.Get()`, and `errors.Is`/`errors.As` used instead of string comparison.
 - [ ] **Native Go Idioms:** Native Go DSNs without PHP `pdo-mysql://` parsers, structured `slog` attributes without `fmt.Sprintf`, `run(ctx)` in `cmd/*` so `os.Exit` never bypasses `defer c.Close()`, and Go acronym casing (`ID`, `HTTP`, `URL`).
+- [ ] **Distroless Production & Modular CLI:** `gcr.io/distroless/static-debian12:nonroot` with pinned `golang:<version>-alpine`, CLI subcommands modularized in `internal/infrastructure/cli/`, and no hardcoded credentials or `slim.*` vhosts in `docker-compose.yml`.
 
 ---
 
