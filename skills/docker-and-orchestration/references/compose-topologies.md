@@ -94,3 +94,11 @@ services:
      db_data:
        name: ${PROJECT_NAME:-app}_db_data
    ```
+
+---
+
+## 🩺 Healthchecks in Split Topologies (Distroless vs. Dev)
+
+1. **Always Prefix with `"CMD"`:** Exec-form `healthcheck.test` MUST start with `"CMD"` (or `"CMD-SHELL"` / `"NONE"`), e.g., `test: ["CMD", "/bin/console", "healthcheck"]`. Omitting `"CMD"` fails `docker compose` validation.
+2. **Override Binary Probes in `docker-compose.dev.yml`:** When `docker-compose.yml` probes a compiled production binary (Distroless), `docker-compose.dev.yml` (`target: test`) MUST override `healthcheck.test` (e.g., `test: ["CMD", "go", "run", "./cmd/console", "healthcheck"]` or `disable: true`) because compiled binaries are absent in the dev stage.
+3. **Validate Merged Config:** Verify split Compose files with `docker compose -f docker-compose.yml -f docker-compose.dev.yml config -q`.

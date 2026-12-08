@@ -1,7 +1,7 @@
 ---
 name: php-to-go-migrator
 description: Guides step-by-step migration of PHP backend APIs (Laravel, Symfony, Slim/PSR, Hexagonal, CQS/CQRS, DDD, and multi-BC monorepos) to the latest stable Go release using only the standard library for routing, HTTP, DI, and logging. Triggers when migrating PHP services to Go, mapping PSR-4 namespaces to Go packages, replacing PHP-DI/ServiceProviders, or porting PHPUnit suites to net/http/httptest.
-version: 1.16.5
+version: 1.16.6
 author: Raul Castellanos
 license: MIT
 compatibility:

@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.6] - 2026-12-08
+
+### Changed
+- **`docker-and-orchestration` & `php-to-go-migrator`**: Documented Docker Compose Distroless healthcheck requirements (mandatory `"CMD"` prefix on exec-form probes, `docker-compose.dev.yml` override for compiled binaries, `docker compose config -q` validation, and optional fast `healthcheck` short-circuit in `cmd/console/main.go`).
+
 ## [1.16.5] - 2026-12-08
 
 ### Changed

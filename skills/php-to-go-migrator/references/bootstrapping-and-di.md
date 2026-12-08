@@ -180,3 +180,6 @@ USER nonroot:nonroot
 EXPOSE 8080
 ENTRYPOINT ["/bin/api"]
 ```
+
+* **Distroless Compose Healthcheck:** In `docker-compose.yml`, always prefix exec-form probes with `"CMD"` (`test: ["CMD", "/bin/console", "healthcheck"]`), and override in `docker-compose.dev.yml` (`test: ["CMD", "go", "run", "./cmd/console", "healthcheck"]`). Validate with `docker compose config -q`.
+* **Fast Probe Tip:** Optionally short-circuit `healthcheck` in `cmd/console/main.go` before `bootstrap.NewContainer` so probes avoid initializing DB/broker pools.
